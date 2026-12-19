@@ -1,0 +1,10 @@
+# macOS metadata
+._*
+.DS_Store
+.Trashes
+.fseventsd/
+.Spotlight-V100/
+
+# Python
+__pycache__/
+*.pyc

@@ -108,6 +108,8 @@ btn_blue.switch_to_input(pull=digitalio.Pull.UP)
 
 buttons = [btn_red, btn_green, btn_blue]
 prev_button_state = [True, True, True]
+last_button_change = [0.0, 0.0, 0.0]
+DEBOUNCE_TIME = 0.03   # Sekunden, gegen Prellen der Arcade-Taster
 
 # ====== OLED INITIALISIEREN (SSD1306 128x64, CP 10-kompatibel) ======
 displayio.release_displays()
@@ -572,7 +574,8 @@ def update_shots_and_collisions():
             if block == color_idx:
                 # Treffer
                 # Prüfen, ob Rakete verfügbar
-                if weapon_rocket_charges > 0:
+                rocket_used = weapon_rocket_charges > 0
+                if rocket_used:
                     cleared = clear_chain_rocket(pos)
                     weapon_rocket_charges -= 1
                     show_effect("ROCKET!", 0.5)
@@ -588,7 +591,7 @@ def update_shots_and_collisions():
                 # Fortschritt für Level (nur zerstörte Blöcke zählen)
                 blocks_cleared_total += cleared
 
-                if weapon_rocket_charges == 0:
+                if not rocket_used:
                     # nur normalen Hit-Sound zeigen, wenn nicht gerade der Rocket-SFX aktiv war
                     show_effect("HIT!", 0.2)
                     play_hit()
@@ -602,7 +605,7 @@ def update_shots_and_collisions():
                 )
 
                 # Waffen-Freischaltung:
-                # - ab 4er-Kette
+                # - ab 3er-Kette
                 # - oder wenn das Feld komplett leer ist (Perfect Clear)
                 if cleared >= 3 or all(v is None for v in strip_state):
                     unlock_random_weapon()
@@ -653,6 +656,17 @@ def draw_strip():
     pixels.show()
 
 
+def wait_with_sound(duration):
+    """Wartet 'duration' Sekunden, spielt dabei laufende SFX weiter ab."""
+    end = time.monotonic() + duration
+    while True:
+        now = time.monotonic()
+        if now >= end:
+            break
+        sound_update(now)
+        time.sleep(0.005)
+
+
 def game_over(reason=""):
     global strip_state, score, last_score, lives, step_time, last_step, shots, level, highscore, game_state
     global blocks_cleared_total, next_level_blocks
@@ -669,15 +683,14 @@ def game_over(reason=""):
         show_effect("GAME OVER", 1.5)
 
     play_game_over()
-    sound_update(time.monotonic())
 
     for _ in range(3):
         pixels.fill((255, 0, 0))
         pixels.show()
-        time.sleep(0.2)
+        wait_with_sound(0.2)
         pixels.fill((0, 0, 0))
         pixels.show()
-        time.sleep(0.2)
+        wait_with_sound(0.2)
 
     strip_state = [None] * NUM_LEDS
     shots = []
@@ -778,7 +791,12 @@ while True:
     pressed_index = None
     for idx, btn in enumerate(buttons):
         current = btn.value  # True = nicht gedrückt, False = gedrückt
-        if prev_button_state[idx] and not current:
+        if current == prev_button_state[idx]:
+            continue
+        if now - last_button_change[idx] < DEBOUNCE_TIME:
+            continue  # Prellen ignorieren
+        last_button_change[idx] = now
+        if not current:
             pressed_index = idx
         prev_button_state[idx] = current
 

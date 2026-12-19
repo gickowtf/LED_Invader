@@ -4,7 +4,7 @@
 
 [![YouTube-Video](https://img.youtube.com/vi/nB9BykVDy0Y/0.jpg)](https://www.youtube.com/watch?v=nB9BykVDy0Y)
 
-While scrolling through Instagram Reels, I came across the RGB Guardian￼. I found the idea so brilliant that I had to recreate it in my own way…
+While scrolling through Instagram Reels, I came across the RGB Guardian. I found the idea so brilliant that I had to recreate it in my own way…
 
 Materials used:
 - Wooden board 120×30 cm
@@ -20,7 +20,7 @@ Wiring diagram:
 
 
 Code:
-via CircuitePython Version 10.0.3
+Written for CircuitPython 10.0.3.
 
 # Installation & Flash Guide (CircuitPython – RP2040 Zero)
 
@@ -76,8 +76,9 @@ Copy these from the CircuitPython library bundle into `lib/`:
 ```
 adafruit_display_text/
 adafruit_displayio_ssd1306.mpy
-i2cdisplaybus/
 ```
+
+Both are already in this repository's `CIRCUITPY/lib/` folder. Use a library bundle that matches your CircuitPython major version (10.x).
 
 Libraries already included with CircuitPython (no need to copy):
 - neopixel_write
@@ -86,6 +87,9 @@ Libraries already included with CircuitPython (no need to copy):
 - digitalio
 - busio
 - displayio
+- i2cdisplaybus
+- terminalio
+- microcontroller
 
 ### Download Library Bundle
 1. Go to https://circuitpython.org/libraries  
@@ -99,8 +103,7 @@ CIRCUITPY/
  ├── code.py
  ├── lib/
  │    ├── adafruit_display_text/
- │    ├── adafruit_displayio_ssd1306.mpy
- │    ├── i2cdisplaybus/
+ │    └── adafruit_displayio_ssd1306.mpy
 ```
 
 ---
@@ -130,8 +133,9 @@ After reboot:
 | **CIRCUITPY becomes read-only** | Try a different USB cable or port |
 | **OLED stays black** | Check I2C pins (most RP2040 Zero boards: GP4 SDA, GP5 SCL) |
 | **No LED output** | Confirm WS2812 data is on GP0 |
+| **Buttons do nothing** | Buttons go to GP10 (red), GP11 (green), GP12 (blue) and to GND |
 | **No sound** | Verify PAM8302 wiring to GP15 |
-| **Highscore not saved** | Ensure CIRCUITPY isn't write-protected |
+| **Highscore not saved** | The highscore lives in the board's NVM (not on the CIRCUITPY drive), so it survives reflashing `code.py`. Erasing the flash (e.g. flash_nuke.uf2) resets it |
 
 ---
 
